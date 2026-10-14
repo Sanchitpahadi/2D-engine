@@ -6,12 +6,10 @@ This project is a custom-built simulation engine developed using C++ and OpenGL.
 
 The primary objective is to move from visual rendering toward
 a Simulation Engine and Game Engine with a best game ever available to play as mechanical or aerospace engineers.
-
 ---
 
 ## Main Window
 ![Alt Text](Resources/readme/main.png)
-
 ---
 ## Current Features
 
@@ -26,9 +24,7 @@ a Simulation Engine and Game Engine with a best game ever available to play as m
   * Gravity (inverse-square law)
 * Real-time simulation loop
 * ImGui-based debugging interface
-
 ---
-
 ## Motivation
 
 This project focuses on:
