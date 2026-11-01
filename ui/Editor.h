@@ -16,14 +16,17 @@
 #include "OrbitsPanel.h"
 #include "BodiesPanel.h"
 
+#include "AssetManager.h"
+#include "SceneSerializer.h"
+
 // DEIMGUI
 // Thin orchestrator. Owns all panels and the shared GameState.
-class Deimgui
+class Editor
 {
 public:
-    Deimgui() = default;
+    Editor() = default;
 
-    ~Deimgui() {
+    ~Editor() {
         ImGui_ImplOpenGL3_Shutdown();
         ImGui_ImplGlfw_Shutdown();
         ImGui::DestroyContext();
@@ -43,6 +46,32 @@ public:
         ImGui_ImplOpenGL3_Init("#version 330");
     }
 
+    void state(Scene& scene)
+    {
+        GetGameState().onSave = [this, &scene]() {
+        const std::string& path = GetGameState().currentScenePath;
+        std::cout << "[Engine] Saving: " << path << "\n";
+        if (!SceneSerializer::Save(scene, path))
+            std::cout << "[Engine] Save FAILED: " << path << "\n";
+         };
+        GetGameState().onLoad = [this, &scene]() {
+             const std::string& path = GetGameState().currentScenePath;
+             std::cout << "[Engine] Loading: " << path << "\n";
+             if (!SceneSerializer::Load(scene, path))
+                 std::cout << "[Engine] Load FAILED: " << path << "\n";
+         };
+        GetGameState().onNew = [this, &scene]() {
+             std::cout << "[Engine] New scene\n";
+             scene.entities.clear();
+             scene.names.clear();
+             scene.transforms.clear();
+             scene.meshRenderers.clear();
+             scene.colliders.clear();
+             scene.physics.clear();
+             scene.orbits.clear();
+             AssetManager::Get().Clear();
+         };
+    }
     void newFrame() {
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplGlfw_NewFrame();
@@ -73,7 +102,7 @@ public:
         }
     }
 
-    // ── Accessors ─────────────────────────────────────────────────────────
+    //  Accessors
     GameState& GetGameState()        { return gameState; }
     bool IsPlaying()           const { return gameState.isPlaying; }
     bool IsPaused()            const { return gameState.isPaused; }

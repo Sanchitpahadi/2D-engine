@@ -13,7 +13,7 @@
 
 void Create10KObjects(Scene& scene, Mesh* mesh, Material* material)
 {
-    for (int i = 0; i < 10000; i++)
+    for (int i = 0; i < 10; i++)
     {
         Entity e = scene.CreateEntity();
 
@@ -64,7 +64,7 @@ int main()
 
     groundMaterial.shader = &shader;
     groundMaterial.color = glm::vec3(1.0f, 1.0f, 0.0f);
-/*
+
 
     std::vector<float>        sphereVerts   = GenerateSphereVertices(36, 18, 1.0f);
     std::vector<unsigned int> sphereIndices = GenerateSphereIndices(36, 18);
@@ -116,9 +116,9 @@ int main()
 
     scene.orbits[ball] = OrbitComponent{ sun, 6.0f, 1.0f, 0.0f };
     scene.ground = ground;
-*/
 
-    Create10KObjects(scene, &cubeMesh, &groundMaterial);
+
+ //   Create10KObjects(scene, &cubeMesh, &groundMaterial);
 
     e.loop(scene);
     return 0;

@@ -22,7 +22,6 @@
 #include"Mesh.h"
 #include"Camera.h"
 #include"ObjLoader.h"
-#include"Deimgui.h"
 #include"scene.h"
 #include "Timer.h"
 #include "FileBrowser.h"
@@ -39,6 +38,7 @@
 #include "RenderSystem.h"
 #include "OrbitSystem.h"
 
+#include "Editor.h"
 
 class Engine
 {
@@ -116,7 +116,6 @@ private:
     const char* title;
 
     Window*   window   = nullptr;
-    Deimgui   ui;
     Renderer  render;
     Camera    camera;
     Timer     t;
@@ -132,13 +131,12 @@ private:
     Mesh     cubeMesh;
     Shader   shader;
     MeshRendererComponent mr;
-
-
+    
     AssetPanel assetPanel;
 
     ResourceManager resources;
 
-
+    Editor edit;
 
     void ApplyGameStateLogic();
 };

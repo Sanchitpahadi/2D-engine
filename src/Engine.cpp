@@ -19,36 +19,12 @@ Engine::~Engine()
 void Engine::initEverything(Scene& scene)
 {
     render.Init();
-    ui.init(window->GetNativeWindow());
-
+    edit.init(window->GetNativeWindow());
     // Wire the scene into the UI
-    ui.GetGameState().scene = &scene;
+    edit.GetGameState().scene = &scene;
 
     // Scene operation callbacks
-    ui.GetGameState().onSave = [this, &scene]() {
-        const std::string& path = ui.GetGameState().currentScenePath;
-        std::cout << "[Engine] Saving: " << path << "\n";
-        if (!SceneSerializer::Save(scene, path))
-            std::cout << "[Engine] Save FAILED: " << path << "\n";
-    };
-    ui.GetGameState().onLoad = [this, &scene]() {
-        const std::string& path = ui.GetGameState().currentScenePath;
-        std::cout << "[Engine] Loading: " << path << "\n";
-        if (!SceneSerializer::Load(scene, path))
-            std::cout << "[Engine] Load FAILED: " << path << "\n";
-    };
-    ui.GetGameState().onNew = [this, &scene]() {
-        std::cout << "[Engine] New scene\n";
-        scene.entities.clear();
-        scene.names.clear();
-        scene.transforms.clear();
-        scene.meshRenderers.clear();
-        scene.colliders.clear();
-        scene.physics.clear();
-        scene.orbits.clear();
-        AssetManager::Get().Clear();
-    };
-
+    edit.state(scene);
     // Camera
     camera.Position = glm::vec3(0.0f, 2.0f, 5.0f);
     camera.SetProjection(60.0f, (float)width / (float)height, 0.1f, 1000.0f);
@@ -73,21 +49,18 @@ void Engine::initEverything(Scene& scene)
 void Engine::ProcessRequests(GameState& gs)
 {
     if (!gs.scene) return;
-
     for (auto& req : gs.createRequests)
     {
         Entity e = EntityFactory::Create(gs.scene, req);
-
         gs.selectedObjectID = (int)e;
     }
-
     gs.createRequests.clear();
 }
 
 // GAME STATE LOGIC
 void Engine::ApplyGameStateLogic()
 {
-    auto& gs = ui.GetGameState();
+    auto& gs = edit.GetGameState();
 
     if (gs.isPlaying) {
         if (!gs.isPaused) {
@@ -117,8 +90,12 @@ void Engine::loop(Scene& scene)
 
         //  Camera 
         camera.ProcessKeyboard(window->GetNativeWindow(), deltaTime);
-        ProcessRequests(ui.GetGameState());        //  Physics only while playing and not paused
-        if (ui.IsPlaying() && !ui.IsPaused())
+        
+        // Creating Entity
+        ProcessRequests(edit.GetGameState());       
+        
+        //  Physics only while playing and not paused
+        if (edit.IsPlaying() && !edit.IsPaused())
         {
             physicsSystem.Update(scene, deltaTime);
             orbitSystem.Update(scene, totalTime);
@@ -138,21 +115,23 @@ void Engine::loop(Scene& scene)
 
         if (selectedEntity != (Entity)-1)
         {
-            ui.SetSelectedEntity(selectedEntity);
+            edit.SetSelectedEntity(selectedEntity);
         }
+ 
 
         renderSystem.Update(scene,render,camera, selectedEntity);
+        //Input system takes input only closing with esc but latter will devlop
         iS.Update(window->GetNativeWindow(), deltaTime);
         // UI Interface and that controls User
-        ui.newFrame();
-        ui.basic();
+        edit.newFrame();
+        edit.basic();
         assetPanel.Render(scene, selectedEntity);
-        ui.rendering();
+        edit.rendering();
 
         // Game state side-effects 
         ApplyGameStateLogic();
 
-        window->SwapBuffers();
+        window->SwapBuffers(); 
         window->PollEvents();
     }
 }

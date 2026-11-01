@@ -8,7 +8,7 @@ struct Ray {
     glm::vec3 origin;
     glm::vec3 direction; // normalised
 };
-
+ 
 // Unproject a mouse click into a world-space ray
 inline Ray ScreenToRay(double mouseX, double mouseY,
                        int screenW, int screenH,
