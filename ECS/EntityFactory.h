@@ -21,6 +21,14 @@ public:
                 mr.material = DefaultManager::GetDefaultMaterial();
                 break;
             }
+            
+            case EntityType::Light:
+            {
+                auto& mr = scene->meshRenderers[e];
+                mr.mesh = DefaultManager::GetCubeMesh();
+                mr.material = DefaultManager::GetDefaultLightMaterial();
+                break;
+            }
 
             case EntityType::Sphere:
             {
@@ -29,6 +37,8 @@ public:
                 mr.material = DefaultManager::GetDefaultMaterial();
                 break;
             }
+
+
 
             default:
                 break;

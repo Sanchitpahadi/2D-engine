@@ -38,6 +38,10 @@ void HierarchyPanel::Show(GameState* gs)
     {
         gs->createRequests.push_back({ EntityType::Sphere, "Sphere" });
     }
+    if (ImGui::Button("Add Light"))
+    {
+        gs->createRequests.push_back({ EntityType::Light, "Light" });
+    }
 
     ImGui::Separator();
 

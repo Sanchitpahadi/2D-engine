@@ -15,6 +15,8 @@ void ToolbarPanel::Show(GameState* gs)
         ImGuiWindowFlags_NoTitleBar;
 
     ImGui::Begin("##Toolbar", nullptr, flags);
+
+
     ImGui::SetCursorPosY(7);
 
     //  Scene controls 

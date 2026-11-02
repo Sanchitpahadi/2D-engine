@@ -10,6 +10,7 @@
 #include "OrbitComponent.h"
 #include "RigidBodyComponent.h"
 #include "BoxColliderComponent.h"
+#include "LightComponent.h"
 
 class Scene
 {
@@ -20,6 +21,7 @@ public:
     std::unordered_map<Entity, BoxColliderComponent>   colliders;  
     std::unordered_map<Entity, OrbitComponent>         orbits;
     std::unordered_map<Entity, std::string>            names;
+    std::unordered_map<Entity, LightComponent>         Light;
 
     Entity CreateEntity(const std::string& name = "Entity")
     {

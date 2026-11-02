@@ -20,6 +20,10 @@ public:
         shader->setMat4("projection", projection);
         shader->setVec3("objectColor", color);
 
+
+        //shader->setVec3("lightPos", lightPosition);
+        //shader->setVec3("lightColor", lightColor);
+        //shader->setVec3("viewPos", cameraPosition);
         /* 
            Without this line the shader's `useTexture` uniform never gets
            updated and stays at GL's default (false), so textures would

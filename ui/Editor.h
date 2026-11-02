@@ -39,9 +39,10 @@ public:
 
         ImGuiIO& io = ImGui::GetIO();
         io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
-        io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
+        // for making the diffrent wiindows be out of the main window
+      //  io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
 
-        ImGui::StyleColorsDark();
+        ImGui::StyleColorsLight();
         ImGui_ImplGlfw_InitForOpenGL(win, true);
         ImGui_ImplOpenGL3_Init("#version 330");
     }
@@ -80,8 +81,8 @@ public:
 
     // Tick all panels
     void basic() {
-        dockspace.Show();
-        toolbar  .Show(&gameState);
+    dockspace.Show();
+       toolbar  .Show(&gameState);
         if (hierarchy.show) hierarchy.Show(&gameState);
         if (inspector.show) inspector.Show(&gameState);
         if (stats.show) stats.Show(&gameState);

@@ -31,6 +31,8 @@ public:
                 camera.GetProjection()
             );
 
+              
+
             renderer.Draw(*meshRenderer.mesh);
 
             material->color = originalColor;

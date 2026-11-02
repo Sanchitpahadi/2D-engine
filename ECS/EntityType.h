@@ -6,7 +6,8 @@ enum class EntityType
 {
     Empty,
     Cube,
-    Sphere
+    Sphere,
+    Light
 };
 
 struct CreateEntityRequest

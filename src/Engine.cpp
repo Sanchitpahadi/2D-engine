@@ -82,7 +82,7 @@ void Engine::loop(Scene& scene)
     while (!window->ShouldClose())
     {
         // Clear 
-        render.SetClearColor(1.0f, 1.0f, 1.0f, 0.0f);
+        render.SetClearColor(0.2f, 0.2f, 0.2f, 1.0f);
         render.Clear();
 
         float deltaTime = t.Delta();
