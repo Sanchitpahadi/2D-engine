@@ -37,8 +37,10 @@
 #include "InputSystem.h"
 #include "RenderSystem.h"
 #include "OrbitSystem.h"
-
+#include "DefaultManager.h"
 #include "Editor.h"
+
+#include "LightComponent.h"
 
 class Engine
 {
@@ -128,6 +130,8 @@ private:
     RenderSystem renderSystem;
 
     Material material;
+   // Material light;
+
     Mesh     cubeMesh;
     Shader   shader;
     MeshRendererComponent mr;
@@ -135,6 +139,10 @@ private:
     AssetPanel assetPanel;
 
     ResourceManager resources;
+
+    LightComponent light;
+
+    Shader lshader;
 
     Editor edit;
 

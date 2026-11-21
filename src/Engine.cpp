@@ -18,32 +18,41 @@ Engine::~Engine()
 
 void Engine::initEverything(Scene& scene)
 {
+    std::cout << "1. Renderer init\n";
     render.Init();
-    edit.init(window->GetNativeWindow());
-    // Wire the scene into the UI
-    edit.GetGameState().scene = &scene;
 
-    // Scene operation callbacks
+    std::cout << "2. Editor init\n";
+    edit.init(window->GetNativeWindow());
+
+    edit.GetGameState().scene = &scene;
     edit.state(scene);
-    // Camera
+
+    std::cout << "3. Camera setup\n";
     camera.Position = glm::vec3(0.0f, 2.0f, 5.0f);
-    camera.SetProjection(60.0f, (float)width / (float)height, 0.1f, 1000.0f);
+    camera.SetProjection(60.0f, (float)width / height, 0.1f, 1000.0f);
     glViewport(0, 0, width, height);
 
-    // Default cube mesh + shader used for auto-assigned entities
+    std::cout << "4. Mesh and shader\n";
     cubeMesh.Initc(cubeVertices, cubeIndices);
     shader.Init("Resources/shader.vs", "Resources/shader.fs");
 
+    lshader.Init("Resources/light.vs", "Resources/light.fs");
+
     material.shader = &shader;
 
-    DefaultManager::Init(&cubeMesh, 0 , &material);
+    DefaultManager::Init(&cubeMesh, nullptr, &material);
+    
 
-
+    std::cout << "5. Render system\n";
     renderSystem.Init();
-    // Asset panel: browses Resources/, spawns .obj files on screen, drives
-    // the same save/load path as the UI's Save/Load buttons.
+
+    std::cout << "6. Asset panel\n";
     assetPanel.Init("Resources", &shader);
+
+    std::cout << "7. Resources\n";
     resources.Init();
+
+    std::cout << "Initialization complete\n";
 }
 
 void Engine::ProcessRequests(GameState& gs)
@@ -82,7 +91,7 @@ void Engine::loop(Scene& scene)
     while (!window->ShouldClose())
     {
         // Clear 
-        render.SetClearColor(0.2f, 0.2f, 0.2f, 1.0f);
+        render.SetClearColor(1.0f, 1.0f, 1.0f, 1.0f);
         render.Clear();
 
         float deltaTime = t.Delta();
@@ -119,7 +128,7 @@ void Engine::loop(Scene& scene)
         }
  
 
-        renderSystem.Update(scene,render,camera, selectedEntity);
+        renderSystem.Update(scene,render,camera,light,selectedEntity);
         //Input system takes input only closing with esc but latter will devlop
         iS.Update(window->GetNativeWindow(), deltaTime);
         // UI Interface and that controls User

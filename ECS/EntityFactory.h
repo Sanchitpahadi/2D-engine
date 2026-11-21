@@ -26,7 +26,7 @@ public:
             {
                 auto& mr = scene->meshRenderers[e];
                 mr.mesh = DefaultManager::GetCubeMesh();
-                mr.material = DefaultManager::GetDefaultLightMaterial();
+                mr.material = DefaultManager::GetDefaultMaterial();
                 break;
             }
 

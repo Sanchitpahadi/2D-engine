@@ -9,7 +9,7 @@ public:
         m_Grid.Init();
 
     }
-    void Update(const Scene& scene, Renderer& renderer, const Camera& camera, Entity selected)
+    void Update(const Scene& scene, Renderer& renderer, const Camera& camera,LightComponent &light, Entity selected)
     {
         for (const auto& [entity, meshRenderer] : scene.meshRenderers)
         {
@@ -19,7 +19,7 @@ public:
 
             Material* material = meshRenderer.material;
 
-            // 👇 Handle selection HERE, not in Renderer
+            //  Handle selection HERE, not in Renderer
             glm::vec3 originalColor = material->color;
 
             if (entity == selected)
@@ -27,11 +27,9 @@ public:
 
             material->Bind(
                 transform.GetMatrix(),
-                camera.GetViewMatrix(),
-                camera.GetProjection()
+                light,
+                camera
             );
-
-              
 
             renderer.Draw(*meshRenderer.mesh);
 

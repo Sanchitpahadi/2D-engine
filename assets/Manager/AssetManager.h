@@ -9,7 +9,7 @@
 #include "Texture.h"
 
 /* 
-Singleton. Caches meshes and textures by source path so re-loading the
+Caches meshes and textures by source path "Resources" so re-loading the
 same file (e.g. on scene load) doesn't re-parse/re-upload it. Also owns
 Material instances created for spawned/loaded entities so lifetime isn't
 tied to any one Scene.

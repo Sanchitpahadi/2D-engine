@@ -1,114 +1,239 @@
+
 #include "FileBrowser.h"
+
 #include <imgui.h>
 #include <algorithm>
 #include <cstring>
+#include <string>
+#include <system_error>
 
-namespace {
-void CopyToBuf(char* buf, size_t bufSize, const std::string& s) {
-    std::strncpy(buf, s.c_str(), bufSize - 1);
-    buf[bufSize - 1] = '\0';
-}
-}
+namespace
+{
+    // Convert Windows filesystem paths to UTF-8 for ImGui.
+    std::string PathToUTF8(const fs::path& path)
+    {
+        const auto utf8 = path.u8string();
 
-void FileBrowser::Init(const std::string& rootDir) {
-    root = rootDir;
-    fs::path start;
-    try {
-        start = fs::absolute(fs::path(rootDir)).lexically_normal();
-    } catch (...) {
-        start = fs::path(rootDir).lexically_normal();
+        return std::string(
+            reinterpret_cast<const char*>(utf8.data()),
+            utf8.size()
+        );
     }
+
+    // Convert UTF-8 strings back into filesystem paths.
+    fs::path UTF8ToPath(const std::string& text)
+    {
+        return fs::u8path(text);
+    }
+
+    void CopyToBuf(char* buf, size_t bufSize, const std::string& s)
+    {
+        if (bufSize == 0)
+            return;
+
+        std::strncpy(buf, s.c_str(), bufSize - 1);
+        buf[bufSize - 1] = '\0';
+    }
+}
+
+void FileBrowser::Init(const std::string& rootDir)
+{
+    root = rootDir;
+
+    fs::path start;
+
+    try
+    {
+        start = fs::absolute(UTF8ToPath(rootDir)).lexically_normal();
+    }
+    catch (const fs::filesystem_error&)
+    {
+        start = UTF8ToPath(rootDir).lexically_normal();
+    }
+
     ScanDir(start);
 }
 
-void FileBrowser::SetOnSelect(SelectCallback cb) {
+void FileBrowser::SetOnSelect(SelectCallback cb)
+{
     onSelect = cb;
 }
 
-void FileBrowser::GoTo(const std::string& path) {
-    try {
-        fs::path p = fs::absolute(fs::path(path)).lexically_normal();
+void FileBrowser::GoTo(const std::string& path)
+{
+    try
+    {
+        fs::path p = fs::absolute(UTF8ToPath(path)).lexically_normal();
+
         if (fs::is_directory(p))
             ScanDir(p);
-    } catch (...) {}
+    }
+    catch (const fs::filesystem_error&)
+    {
+        // Invalid or inaccessible path.
+    }
 }
 
-void FileBrowser::ScanDir(const fs::path& dir) {
+void FileBrowser::ScanDir(const fs::path& dir)
+{
     entries.clear();
     selected.clear();
+
     currentDir = dir.lexically_normal();
-    try {
-        for (auto& e : fs::directory_iterator(currentDir))
-            entries.push_back(e.path().lexically_normal());
-        std::sort(entries.begin(), entries.end(), [](auto& a, auto& b){
-            // folders first, then files
-            bool aDir = fs::is_directory(a);
-            bool bDir = fs::is_directory(b);
-            if (aDir != bDir) return aDir > bDir;
-            return a.filename() < b.filename();
-        });
-    } catch (...) {}
-    CopyToBuf(pathBuf, sizeof(pathBuf), currentDir.string());
+
+    try
+    {
+        for (const auto& e : fs::directory_iterator(currentDir))
+        {
+            fs::path entryPath = e.path().lexically_normal();
+
+            // Ignore Windows Zone.Identifier-style entries if exposed.
+            const std::string filename = PathToUTF8(entryPath.filename());
+
+            if (filename.find(":Zone.Identifier") != std::string::npos)
+                continue;
+
+            entries.push_back(entryPath);
+        }
+
+        std::sort(
+            entries.begin(),
+            entries.end(),
+            [](const fs::path& a, const fs::path& b)
+            {
+                std::error_code ecA, ecB;
+
+                bool aDir = fs::is_directory(a, ecA);
+                bool bDir = fs::is_directory(b, ecB);
+
+                if (aDir != bDir)
+                    return aDir > bDir;
+
+                return a.filename() < b.filename();
+            }
+        );
+    }
+    catch (const fs::filesystem_error&)
+    {
+        // Directory could not be read.
+    }
+
+    CopyToBuf(pathBuf, sizeof(pathBuf), PathToUTF8(currentDir));
 }
 
-std::string FileBrowser::ConsumePending() {
+std::string FileBrowser::ConsumePending()
+{
     std::string p = pendingPath;
     pendingPath.clear();
     return p;
 }
 
-void FileBrowser::Render() {
-    ImGui::Begin("File Browser", &open);
+void FileBrowser::Render()
+{
+    if (!ImGui::Begin("File Browser", &open))
+    {
+        ImGui::End();
+        return;
+    }
 
-    // -- free-form path entry: type anywhere, hit Go --
+    // Path entry
     ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x - 60.0f);
-    ImGui::InputText("##gotopath", pathBuf, sizeof(pathBuf));
+
+    ImGui::InputText(
+        "##gotopath",
+        pathBuf,
+        sizeof(pathBuf)
+    );
+
     ImGui::SameLine();
+
     if (ImGui::Button("Go"))
         GoTo(pathBuf);
 
-    // -- up / shortcut buttons --
+    // Parent directory navigation
     fs::path parent = currentDir.parent_path();
-    bool hasParent = !parent.empty() && parent != currentDir; // guards the old crash: no parent_path() past this point
-    if (!hasParent) ImGui::BeginDisabled();
+
+    bool hasParent = !parent.empty() && parent != currentDir;
+
+    if (!hasParent)
+        ImGui::BeginDisabled();
+
     if (ImGui::Button("<- Up one level"))
         ScanDir(parent);
-    if (!hasParent) ImGui::EndDisabled();
+
+    if (!hasParent)
+        ImGui::EndDisabled();
+
     ImGui::SameLine();
+
     if (ImGui::Button("Start folder"))
         GoTo(root);
 
-    ImGui::TextDisabled("%s", currentDir.string().c_str());
+    // Current directory
+    const std::string currentPath = PathToUTF8(currentDir);
+
+    ImGui::TextDisabled("%s", currentPath.c_str());
+
     ImGui::Separator();
 
-    // -- file list --
-    for (auto& entry : entries) {
-        std::string name = entry.filename().string();
-        bool isDir       = fs::is_directory(entry);
-        std::string label = (isDir ? "[D] " : "[F] ") + name;
-        bool isSelected = (selected == entry.string());
-        if (ImGui::Selectable(label.c_str(), isSelected)) {
-            if (isDir) {
-                ScanDir(entry);         // navigate into folder
-            } else {
-                selected = entry.string();
+    // File and folder list
+    for (const auto& entry : entries)
+    {
+        const std::string name = PathToUTF8(entry.filename());
+
+        std::error_code ec;
+        const bool isDir = fs::is_directory(entry, ec);
+
+        if (ec)
+            continue;
+
+        const std::string entryPath = PathToUTF8(entry);
+
+        const std::string label =
+            (isDir ? "[D] " : "[F] ") + name;
+
+        const bool isSelected = (selected == entryPath);
+
+        if (ImGui::Selectable(label.c_str(), isSelected))
+        {
+            if (isDir)
+            {
+                ScanDir(entry);
+            }
+            else
+            {
+                selected = entryPath;
             }
         }
     }
+
     ImGui::Separator();
 
-    // -- selected file + apply --
-    if (!selected.empty()) {
-        ImGui::Text("Selected: %s", fs::path(selected).filename().string().c_str());
-        if (ImGui::Button("Select")) {
+    // Selected file
+    if (!selected.empty())
+    {
+        const std::string selectedName =
+            PathToUTF8(UTF8ToPath(selected).filename());
+
+        ImGui::Text("Selected: %s", selectedName.c_str());
+
+        if (ImGui::Button("Select"))
+        {
             pendingPath = selected;
-            if (onSelect) onSelect(selected);
+
+            if (onSelect)
+                onSelect(selected);
         }
+
         ImGui::SameLine();
+
         if (ImGui::Button("Clear"))
             selected.clear();
-    } else {
+    }
+    else
+    {
         ImGui::TextDisabled("No file selected");
     }
+
     ImGui::End();
 }
