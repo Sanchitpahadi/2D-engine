@@ -27,9 +27,13 @@ public:
 
             material->Bind(
                 transform.GetMatrix(),
-                light,
                 camera
             );
+
+			material->LBind(
+				light,
+				camera
+			);
 
             renderer.Draw(*meshRenderer.mesh);
 

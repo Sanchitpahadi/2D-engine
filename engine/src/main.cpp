@@ -6,7 +6,7 @@
 
 void Create10KObjects(Scene& scene, Mesh* mesh, Material* material)
 {
-    for (int i = 0; i < 10; i++)
+    for (int i = 0; i < 1000; i++)
     {
         Entity e = scene.CreateEntity();
 
@@ -111,7 +111,7 @@ int main()
     scene.ground = ground;
 
 
-    //   Create10KObjects(scene, &cubeMesh, &groundMaterial);
+    //Create10KObjects(scene, &cubeMesh, &groundMaterial);
 
     e.loop(scene);
     return 0;

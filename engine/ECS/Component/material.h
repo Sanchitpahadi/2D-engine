@@ -8,12 +8,11 @@ class Material {
 public:
     Shader* shader = nullptr;
 	Shader* lshader = nullptr;
-    glm::vec3 color = glm::vec3(0.0f);
+    glm::vec3 color = glm::vec3(1.0f, 0.0f, 1.0f);
     unsigned int textureID = 1;
     bool useTexture = false;
 
     void Bind(const glm::mat4& model,
-              const LightComponent& light,
               const Camera& camera)
     {
        
@@ -24,9 +23,6 @@ public:
         shader->setMat4("projection", camera.GetProjection());
         shader->setVec3("objectColor", color);
 
-        shader->setVec3("lightPos", light.position);
-        shader->setVec3("lightColor", light.color);
-        shader->setVec3("viewPos", camera.Position);
         /*  
            Without this line the shader's `useTexture` uniform never gets
            updated and stays at GL's default (false), so textures would
@@ -41,19 +37,15 @@ public:
             shader->setInt("texture0", 0);
         }
     }
-    void LBind(const glm::mat4& model,
-        const LightComponent& light,
+    void LBind(const LightComponent& light,
         const Camera& camera)
     {
 
-        if (!lshader) return;
-        lshader->use();
-        lshader->setMat4("model", model);
-        lshader->setMat4("view", camera.GetViewMatrix());
-        lshader->setMat4("projection", camera.GetProjection());
-        lshader->setVec3("objectColor", light.color);
-
-        lshader->setVec3("lightPos", light.position);
+        if (!shader) return;
+        shader->use();
+        shader->setVec3("lightPos", light.position);
+        shader->setVec3("lightColor", light.color);
+        shader->setVec3("viewPos", camera.Position);
 
     }
 };
